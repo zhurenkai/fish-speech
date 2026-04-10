@@ -122,8 +122,8 @@ def parse_args():
     parser.add_argument(
         "--api_key",
         type=str,
-        default="YOUR_API_KEY",
-        help="API key for authentication",
+        default=None,
+        help="API key for authentication (optional, required if server uses --api-key)",
     )
 
     return parser.parse_args()
@@ -174,14 +174,15 @@ if __name__ == "__main__":
 
     pydantic_data = ServeTTSRequest(**data)
 
+    headers = {"content-type": "application/msgpack"}
+    if args.api_key is not None:
+        headers["authorization"] = f"Bearer {args.api_key}"
+
     response = requests.post(
         args.url,
         data=ormsgpack.packb(pydantic_data, option=ormsgpack.OPT_SERIALIZE_PYDANTIC),
         stream=args.streaming,
-        headers={
-            "authorization": f"Bearer {args.api_key}",
-            "content-type": "application/msgpack",
-        },
+        headers=headers,
     )
 
     if response.status_code == 200:

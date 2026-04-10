@@ -1,3 +1,4 @@
+import os
 import re
 from threading import Lock
 
@@ -29,7 +30,6 @@ from tools.server.views import routes
 class API(ExceptionHandler):
     def __init__(self):
         self.args = parse_args()
-        self.routes = routes
 
         def api_auth(endpoint):
             async def verify(token: Annotated[str, Depends(bearer_auth)]):
@@ -45,6 +45,12 @@ class API(ExceptionHandler):
             else:
                 return passthrough
 
+        # Apply auth middleware to all routes
+        self.routes = Routes(
+            routes,
+            http_middlewares=[api_auth],
+        )
+
         self.openapi = OpenAPI(
             Info(
                 {
@@ -54,6 +60,16 @@ class API(ExceptionHandler):
             ),
         ).routes
 
+        # Build CORS config from environment or restrict to localhost
+        allowed_origins = os.environ.get(
+            "FISH_CORS_ALLOW_ORIGINS", "http://localhost,http://127.0.0.1"
+        )
+        cors_allow_origins = [
+            re.compile(re.escape(origin.strip()))
+            for origin in allowed_origins.split(",")
+            if origin.strip()
+        ]
+
         # Initialize the app
         self.app = Kui(
             routes=self.routes + self.openapi[1:],  # Remove the default route
@@ -62,7 +78,11 @@ class API(ExceptionHandler):
                 Exception: self.other_exception_handler,
             },
             factory_class=FactoryClass(http=MsgPackRequest),
-            cors_config=CORSConfig(),
+            cors_config=CORSConfig(
+                allow_origins=cors_allow_origins,
+                allow_methods=["GET", "POST", "OPTIONS"],
+                allow_headers=["Authorization", "Content-Type"],
+            ),
         )
 
         # Add the state variables
