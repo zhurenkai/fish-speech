@@ -1,5 +1,6 @@
 import argparse
 import base64
+import os
 import wave
 
 import ormsgpack
@@ -122,8 +123,8 @@ def parse_args():
     parser.add_argument(
         "--api_key",
         type=str,
-        default="YOUR_API_KEY",
-        help="API key for authentication",
+        default=os.environ.get("FISH_SPEECH_API_KEY"),
+        help="API key for authentication (default: $FISH_SPEECH_API_KEY env var)",
     )
 
     return parser.parse_args()

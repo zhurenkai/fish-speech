@@ -22,6 +22,10 @@ class ExceptionHandler:
 
         status = HTTPStatus.INTERNAL_SERVER_ERROR
         return JSONResponse(
-            dict(statusCode=status, message=str(exc), error=status.phrase),
+            dict(
+                statusCode=status,
+                message="Internal server error",
+                error=status.phrase,
+            ),
             status,
         )
