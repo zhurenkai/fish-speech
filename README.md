@@ -78,9 +78,13 @@ We do not hold any responsibility for any illegal usage of the codebase. Please 
 
 [Fish Agent](https://fish.audio/demo/live)
 
-## Quick Start for Local Inference 
+## Quick Start for Local Inference
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://github.com/fishaudio/fish-speech/blob/main/inference.ipynb)
+<div align="center">
+    <a target="_blank" href="https://colab.research.google.com/github/fishaudio/fish-speech/blob/main/inference.ipynb">
+        <img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/>
+    </a>
+</div>
 
 ## Videos
 
