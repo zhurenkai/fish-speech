@@ -38,11 +38,27 @@ class ReferenceLoader:
         else:
             self.backend = "soundfile"
 
+    @staticmethod
+    def _validate_reference_id(ref_id: str) -> str:
+        """Sanitize reference_id to prevent path traversal attacks."""
+        if not ref_id or any(c in ref_id for c in ("/", "\\", "\0")):
+            raise ValueError(f"Invalid reference_id: {ref_id!r}")
+        if ref_id in (".", "..") or ref_id.startswith("."):
+            raise ValueError(f"Invalid reference_id: {ref_id!r}")
+        # Double-check the resolved path stays within references/
+        resolved = Path("references").resolve() / ref_id
+        if not str(resolved).startswith(str(Path("references").resolve())):
+            raise ValueError(f"Invalid reference_id: {ref_id!r}")
+        return ref_id
+
     def load_by_id(
         self,
         id: str,
         use_cache: Literal["on", "off"],
     ) -> Tuple:
+
+        # Sanitize the reference id to prevent path traversal
+        id = self._validate_reference_id(id)
 
         # Load the references audio and text by id
         ref_folder = Path("references") / id

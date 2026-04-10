@@ -1,3 +1,4 @@
+import hmac
 import re
 from threading import Lock
 
@@ -33,7 +34,7 @@ class API(ExceptionHandler):
 
         def api_auth(endpoint):
             async def verify(token: Annotated[str, Depends(bearer_auth)]):
-                if token != self.args.api_key:
+                if not hmac.compare_digest(token, self.args.api_key):
                     raise HTTPException(401, None, "Invalid token")
                 return await endpoint()
 
@@ -62,7 +63,13 @@ class API(ExceptionHandler):
                 Exception: self.other_exception_handler,
             },
             factory_class=FactoryClass(http=MsgPackRequest),
-            cors_config=CORSConfig(),
+            cors_config=CORSConfig(
+                allow_origins=(
+                    tuple(re.compile(re.escape(o)) for o in self.args.allowed_origins)
+                    if self.args.allowed_origins
+                    else ()
+                ),
+            ),
         )
 
         # Add the state variables

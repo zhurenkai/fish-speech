@@ -33,6 +33,13 @@ def parse_args():
     parser.add_argument("--listen", type=str, default="127.0.0.1:8080")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--api-key", type=str, default=None)
+    parser.add_argument(
+        "--allowed-origins",
+        type=str,
+        nargs="*",
+        default=None,
+        help="List of allowed CORS origins. If not set, CORS is disabled.",
+    )
 
     return parser.parse_args()
 
