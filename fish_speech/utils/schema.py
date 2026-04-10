@@ -87,12 +87,12 @@ class ServeMessage(BaseModel):
 
 class ServeChatRequest(BaseModel):
     messages: Annotated[list[ServeMessage], conlist(ServeMessage, min_length=1)]
-    max_new_tokens: int = 1024
-    top_p: float = 0.7
-    repetition_penalty: float = 1.2
-    temperature: float = 0.7
+    max_new_tokens: Annotated[int, Field(ge=1, le=4096)] = 1024
+    top_p: Annotated[float, Field(ge=0.1, le=1.0, strict=True)] = 0.7
+    repetition_penalty: Annotated[float, Field(ge=0.9, le=2.0, strict=True)] = 1.2
+    temperature: Annotated[float, Field(ge=0.1, le=1.0, strict=True)] = 0.7
     streaming: bool = False
-    num_samples: int = 1
+    num_samples: Annotated[int, Field(ge=1, le=16)] = 1
     early_stop_threshold: float = 1.0
 
 
